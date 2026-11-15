@@ -52,57 +52,63 @@
     </div>
 </div>
 
-<!-- Formulario para realizar pedido -->
-<div class="card shadow-sm">
-    <div class="card-header bg-dark text-white">
-        <h5 class="mb-0">Hacer un pedido de {{ juego.nombre }}</h5>
+<!-- Formulario para realizar pedido (solo visible si hay stock) -->
+{% if juego.stock > 0 %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Hacer un pedido de {{ juego.nombre }}</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Por favor corrige los errores marcados abajo antes de enviar el pedido.
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.nombre_cliente.label }}</label>
+                        {{ form.nombre_cliente }}
+                        {% for error in form.nombre_cliente.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.correo.label }}</label>
+                        {{ form.correo }}
+                        {% for error in form.correo.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.telefono.label }}</label>
+                        {{ form.telefono }}
+                        {% for error in form.telefono.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.cantidad.label }}</label>
+                        {{ form.cantidad }}
+                        {% for error in form.cantidad.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg mt-4 w-100">Confirmar pedido</button>
+            </form>
+        </div>
     </div>
-    <div class="card-body p-4">
-        <form method="POST" novalidate>
-            {% csrf_token %}
-
-            {% if form.errors %}
-                <div class="alert alert-danger">
-                    Por favor corrige los errores marcados abajo antes de enviar el pedido.
-                </div>
-            {% endif %}
-
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label fw-bold">{{ form.nombre_cliente.label }}</label>
-                    {{ form.nombre_cliente }}
-                    {% for error in form.nombre_cliente.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label fw-bold">{{ form.correo.label }}</label>
-                    {{ form.correo }}
-                    {% for error in form.correo.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label fw-bold">{{ form.telefono.label }}</label>
-                    {{ form.telefono }}
-                    {% for error in form.telefono.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label fw-bold">{{ form.cantidad.label }}</label>
-                    {{ form.cantidad }}
-                    {% for error in form.cantidad.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-success btn-lg mt-4 w-100">Confirmar pedido</button>
-        </form>
+{% else %}
+    <div class="alert alert-danger text-center fw-bold fs-5">
+        Este juego se encuentra Agotado. No es posible realizar pedidos en este momento.
     </div>
-</div>
+{% endif %}
 {% endblock %}

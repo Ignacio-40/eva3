@@ -28,15 +28,24 @@ def detalle_juego(request, juego_id):
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
 
     if request.method == 'POST':
-        form = PedidoForm(request.POST)
+        if juego.stock <= 0:
+            messages.error(request, "Este juego está agotado y no admite pedidos.")
+            return redirect('detalle_juego', juego_id=juego.id)
+
+        form = PedidoForm(request.POST, juego=juego)
         if form.is_valid():
             pedido = form.save(commit=False)
             pedido.juego = juego
             pedido.save()
-            messages.success(request, f"¡Pedido realizado con éxito! Tu código de seguimiento es: {pedido.codigo}")
+
+            # Descuento automático de stock
+            juego.stock -= pedido.cantidad
+            juego.save()
+
+            messages.success(request, f"¡Pedido realizado con éxito! Tu código es: {pedido.codigo}")
             return redirect('detalle_juego', juego_id=juego.id)
     else:
-        form = PedidoForm()
+        form = PedidoForm(juego=juego)
 
     return render(request, 'detalle_juego.html', {
         'juego': juego,

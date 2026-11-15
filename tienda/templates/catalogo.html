@@ -46,6 +46,9 @@
                 <div class="card-body d-flex flex-column">
                     <div>
                         <span class="badge bg-primary mb-2">{{ juego.categoria.nombre }}</span>
+                        {% if juego.stock == 0 %}
+                            <span class="badge bg-danger mb-2">Agotado</span>
+                        {% endif %}
                         <h5 class="card-title">
                             <a href="{% url 'detalle_juego' juego.id %}" class="text-decoration-none text-dark">
                                 {{ juego.nombre }}
@@ -58,6 +61,7 @@
                         <a href="{% url 'detalle_juego' juego.id %}" class="btn btn-outline-primary w-100">Ver detalle</a>
                     </div>
                 </div>
+
             </div>
         </div>
     {% empty %}
