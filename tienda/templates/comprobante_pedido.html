@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Comprobante de Pedido{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="alert alert-success text-center shadow-sm mb-4">
+            <h4 class="alert-heading fw-bold mb-1">✅ ¡Pedido confirmado con éxito!</h4>
+            <p class="mb-0">Guarda el código de tu pedido para futuras consultas.</p>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Comprobante de Pedido</h5>
+                <span class="badge bg-light text-dark">Confirmado</span>
+            </div>
+            <div class="card-body p-4">
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Código de pedido:</strong>
+                        <span class="font-monospace text-primary fw-bold">{{ pedido.codigo }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Juego:</strong>
+                        <span>{{ pedido.juego.nombre }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Cliente:</strong>
+                        <span>{{ pedido.nombre_cliente }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Cantidad:</strong>
+                        <span>{{ pedido.cantidad }} unidad{{ pedido.cantidad|pluralize:"es" }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Fecha y hora:</strong>
+                        <span>{{ pedido.fecha_hora|date:"d/m/Y H:i" }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between bg-light fs-5">
+                        <strong>Total pagado:</strong>
+                        <span class="text-success fw-bold">${{ total|floatformat:0|intcomma }}</span>
+                    </li>
+                </ul>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'catalogo' %}" class="btn btn-primary">Volver al catálogo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

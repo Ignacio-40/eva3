@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from .models import Juego, Categoria
+from .models import Juego, Categoria, Pedido
 from .forms import PedidoForm
 
 def catalogo(request):
@@ -42,12 +42,20 @@ def detalle_juego(request, juego_id):
             juego.stock -= pedido.cantidad
             juego.save()
 
-            messages.success(request, f"¡Pedido realizado con éxito! Tu código es: {pedido.codigo}")
-            return redirect('detalle_juego', juego_id=juego.id)
+            # Redirige al comprobante (evita duplicados si el usuario recarga con F5)
+            return redirect('comprobante_pedido', codigo=pedido.codigo)
     else:
         form = PedidoForm(juego=juego)
 
     return render(request, 'detalle_juego.html', {
         'juego': juego,
         'form': form,
+    })
+
+def comprobante_pedido(request, codigo):
+    pedido = get_object_or_404(Pedido, codigo=codigo)
+    total = pedido.juego.precio * pedido.cantidad
+    return render(request, 'comprobante_pedido.html', {
+        'pedido': pedido,
+        'total': total,
     })
