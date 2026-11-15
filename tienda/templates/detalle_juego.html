@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+
+{% block title %}{{ juego.nombre }} - Detalle{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary btn-sm">← Volver al catálogo</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="row g-0">
+        <div class="col-md-5 bg-light d-flex align-items-center justify-content-center p-3">
+            {% if juego.imagen %}
+                <img src="{{ juego.imagen.url }}" class="img-fluid rounded" alt="{{ juego.nombre }}" style="max-height: 380px; width: auto; object-fit: contain;">
+            {% else %}
+                <div class="bg-secondary text-white d-flex align-items-center justify-content-center w-100 rounded" style="height: 300px;">
+                    Sin imagen disponible
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-7">
+            <div class="card-body p-4">
+                <span class="badge bg-primary mb-2">{{ juego.categoria.nombre }}</span>
+                <h2 class="card-title fw-bold mb-3">{{ juego.nombre }}</h2>
+                <h3 class="text-success fw-bold mb-4">${{ juego.precio|floatformat:0|intcomma }}</h3>
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item"><strong> Jugadores:</strong> Hasta {{ juego.jugadores }}</li>
+                    <li class="list-group-item"><strong> Edad mínima:</strong> +{{ juego.edadmin }} años</li>
+                    <li class="list-group-item"><strong> Stock disponible:</strong> {{ juego.stock }} unidades</li>
+                </ul>
+
+                {% if juego.stock > 0 %}
+                    <span class="badge bg-success fs-6">Disponible para entrega inmediata</span>
+                {% else %}
+                    <span class="badge bg-danger fs-6">Agotado</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

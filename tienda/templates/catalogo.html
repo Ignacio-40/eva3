@@ -1,37 +1,68 @@
 {% extends 'base.html' %}
+{% load humanize %}
+
 
 {% block title %}Catálogo de Juegos Disponibles{% endblock %}
 
 {% block content %}
 <h1 class="mb-4">Catálogo de Juegos Disponibles</h1>
 
+<!-- Formulario de búsqueda y filtro -->
+<form method="GET" action="{% url 'catalogo' %}" class="row g-3 mb-4 bg-white p-3 rounded shadow-sm">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control" placeholder="Buscar juego por nombre..." value="{{ busqueda }}">
+    </div>
+    <div class="col-md-4">
+        <select name="categoria" class="form-select">
+            <option value="">Todas las categorías</option>
+            {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<!-- Listado de juegos disponibles -->
 <div class="row row-cols-1 row-cols-md-3 g-4">
     {% for juego in juegos %}
         <div class="col">
             <div class="card h-100 shadow-sm">
-                {% if juego.imagen %}
-                    <img src="{{ juego.imagen.url }}" class="card-img-top" alt="{{ juego.nombre }}" style="height: 250px; object-fit: cover;">
-                {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
-                        Sin imagen
-                    </div>
-                {% endif %}
+                <a href="{% url 'detalle_juego' juego.id %}" class="text-decoration-none text-dark">
+                    {% if juego.imagen %}
+                        <img src="{{ juego.imagen.url }}" class="card-img-top" alt="{{ juego.nombre }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                            Sin imagen
+                        </div>
+                    {% endif %}
+                </a>
 
-                <div class="card-body">
-                    <span class="badge bg-primary mb-2">{{ juego.categoria.nombre }}</span>
-                    <h5 class="card-title">{{ juego.nombre }}</h5>
-                    <ul class="list-unstyled text-muted small mb-3">
-                        <li> Jugadores: Hasta {{ juego.jugadores }}</li>
-                        <li> Edad mínima: +{{ juego.edadmin }} años</li>
-                        <li> Stock disponible: {{ juego.stock }} unidades</li>
-                    </ul>
-                    <h4 class="text-success fw-bold">${{ juego.precio|floatformat:0 }}</h4>
+                <div class="card-body d-flex flex-column">
+                    <div>
+                        <span class="badge bg-primary mb-2">{{ juego.categoria.nombre }}</span>
+                        <h5 class="card-title">
+                            <a href="{% url 'detalle_juego' juego.id %}" class="text-decoration-none text-dark">
+                                {{ juego.nombre }}
+                            </a>
+                        </h5>
+                    </div>
+                    
+                    <div class="mt-auto pt-3">
+                        <h4 class="text-success fw-bold mb-2">${{ juego.precio|floatformat:0|intcomma }}</h4>
+                        <a href="{% url 'detalle_juego' juego.id %}" class="btn btn-outline-primary w-100">Ver detalle</a>
+                    </div>
                 </div>
             </div>
         </div>
     {% empty %}
         <div class="col-12">
-            <div class="alert alert-info">No hay juegos disponibles en este momento.</div>
+            <div class="alert alert-warning">No se encontraron juegos disponibles.</div>
         </div>
     {% endfor %}
 </div>
