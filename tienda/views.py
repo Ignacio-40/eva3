@@ -1,8 +1,9 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib import messages
 from .models import Juego, Categoria
+from .forms import PedidoForm
 
 def catalogo(request):
-    # Muestra solo los juegos marcados como disponibles
     juegos = Juego.objects.filter(disponible=True)
     categorias = Categoria.objects.all()
 
@@ -24,6 +25,20 @@ def catalogo(request):
     return render(request, 'catalogo.html', contexto)
 
 def detalle_juego(request, juego_id):
-    # Si no existe o disponible=False, lanza error 404
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
-    return render(request, 'detalle_juego.html', {'juego': juego})
+
+    if request.method == 'POST':
+        form = PedidoForm(request.POST)
+        if form.is_valid():
+            pedido = form.save(commit=False)
+            pedido.juego = juego
+            pedido.save()
+            messages.success(request, f"¡Pedido realizado con éxito! Tu código de seguimiento es: {pedido.codigo}")
+            return redirect('detalle_juego', juego_id=juego.id)
+    else:
+        form = PedidoForm()
+
+    return render(request, 'detalle_juego.html', {
+        'juego': juego,
+        'form': form,
+    })
