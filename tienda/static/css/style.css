@@ -1,0 +1,129 @@
+:root {
+    --crema: #f7f1e5;
+    --naranja: #e9823b;
+    --naranja-oscuro: #cf6728;
+    --azul: #202b3c;
+    --verde: #788b68;
+    --blanco: #fffdf8;
+    --texto: #30343b;
+}
+
+body {
+    background-color: var(--crema);
+    color: var(--texto);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.navbar {
+    background-color: var(--azul) !important;
+    padding: 16px 0;
+}
+
+.navbar-brand {
+    color: var(--naranja) !important;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.navbar .nav-link {
+    color: var(--blanco) !important;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+    color: var(--naranja) !important;
+}
+
+.container {
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--azul);
+    font-weight: 750;
+}
+
+.card {
+    background-color: var(--blanco);
+    border: 1px solid #e8dfcf;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(32, 43, 60, 0.07);
+    overflow: hidden;
+}
+
+.card img {
+    object-fit: cover;
+}
+
+.card-title {
+    color: var(--azul);
+    font-weight: 700;
+}
+
+.btn-primary {
+    background-color: var(--naranja);
+    border-color: var(--naranja);
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-primary:hover {
+    background-color: var(--naranja-oscuro);
+    border-color: var(--naranja-oscuro);
+}
+
+.btn-success {
+    background-color: var(--verde);
+    border-color: var(--verde);
+}
+
+.btn-success:hover {
+    background-color: #627653;
+    border-color: #627653;
+}
+
+.btn-outline-primary {
+    color: var(--azul);
+    border-color: var(--azul);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--azul);
+    border-color: var(--azul);
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border: 1px solid #d8cfbf;
+    padding: 10px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--naranja);
+    box-shadow: 0 0 0 0.2rem rgba(233, 130, 59, 0.18);
+}
+
+.badge {
+    border-radius: 6px;
+    padding: 7px 10px;
+}
+
+.alert-success {
+    background-color: #e5eddf;
+    border-color: #cbd9c1;
+    color: #405638;
+}
+
+footer {
+    background-color: var(--azul);
+    color: var(--blanco);
+    padding: 22px;
+    text-align: center;
+    margin-top: 40px;
+}
