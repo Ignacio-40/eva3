@@ -127,3 +127,68 @@ footer {
     text-align: center;
     margin-top: 40px;
 }
+.catalogo-titulo {
+    margin-bottom: 30px;
+}
+
+.filtros-catalogo {
+    background-color: var(--blanco);
+    border: 1px solid #e8dfcf;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 35px;
+}
+
+.tarjeta-juego {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tarjeta-juego:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 24px rgba(32, 43, 60, 0.13);
+}
+
+.tarjeta-juego .card-img-top,
+.tarjeta-juego .imagen-vacia {
+    height: 250px;
+    object-fit: cover;
+}
+
+.tarjeta-juego .card-body {
+    padding: 20px;
+}
+
+.tarjeta-juego .card-title {
+    font-size: 1.15rem;
+    margin-top: 5px;
+}
+
+.precio-juego {
+    color: var(--naranja);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.categoria-juego {
+    background-color: #e5eddf;
+    color: #405638;
+}
+
+.estado-agotado {
+    background-color: #f5d9d3;
+    color: #963f32;
+}
+
+.boton-detalle {
+    background-color: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 10px;
+    font-weight: 600;
+}
+
+.boton-detalle:hover {
+    background-color: var(--naranja);
+    color: white;
+}

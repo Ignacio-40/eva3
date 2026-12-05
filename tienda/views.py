@@ -1,7 +1,30 @@
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from .models import Juego, Categoria, Pedido
 from .forms import PedidoForm
+
+
+def registro(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            return redirect('catalogo')
+    else:
+        form = UserCreationForm()
+
+    form.fields['username'].label = 'Nombre de usuario'
+    form.fields['password1'].label = 'Contraseña'
+    form.fields['password2'].label = 'Confirmar contraseña'
+
+    return render(request, 'registro.html', {'form': form})
+
 
 def catalogo(request):
     juegos = Juego.objects.filter(disponible=True)
@@ -24,6 +47,8 @@ def catalogo(request):
     }
     return render(request, 'catalogo.html', contexto)
 
+
+@login_required(login_url='login')
 def detalle_juego(request, juego_id):
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
 
@@ -33,16 +58,16 @@ def detalle_juego(request, juego_id):
             return redirect('detalle_juego', juego_id=juego.id)
 
         form = PedidoForm(request.POST, juego=juego)
+
         if form.is_valid():
             pedido = form.save(commit=False)
             pedido.juego = juego
+            pedido.usuario = request.user
             pedido.save()
 
-            # Descuento automático de stock
             juego.stock -= pedido.cantidad
             juego.save()
 
-            # Redirige al comprobante (evita duplicados si el usuario recarga con F5)
             return redirect('comprobante_pedido', codigo=pedido.codigo)
     else:
         form = PedidoForm(juego=juego)
@@ -52,9 +77,17 @@ def detalle_juego(request, juego_id):
         'form': form,
     })
 
+
+@login_required(login_url='login')
 def comprobante_pedido(request, codigo):
-    pedido = get_object_or_404(Pedido, codigo=codigo)
+    pedido = get_object_or_404(
+        Pedido,
+        codigo=codigo,
+        usuario=request.user
+    )
+
     total = pedido.juego.precio * pedido.cantidad
+
     return render(request, 'comprobante_pedido.html', {
         'pedido': pedido,
         'total': total,
