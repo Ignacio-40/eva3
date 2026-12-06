@@ -2,6 +2,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from .models import Juego, Categoria, Pedido
 from .forms import PedidoForm, RegistroForm
 
@@ -89,10 +90,30 @@ def detalle_juego(request, juego_id):
     })
 
 
-def comprobante_pedido(request, codigo):
-    if not request.user.is_authenticated:
-        return redirect('login')
+@login_required(login_url='login')
+def mis_pedidos(request):
+    pedidos = Pedido.objects.filter(
+        usuario=request.user
+    ).select_related('juego').order_by('-fecha_hora')
 
+    pedidos_lista = []
+
+    for pedido in pedidos:
+        total = pedido.juego.precio * pedido.cantidad
+        total_formateado = '${:,.0f}'.format(total).replace(',', '.')
+
+        pedidos_lista.append({
+            'pedido': pedido,
+            'total': total_formateado
+        })
+
+    return render(request, 'mis_pedidos.html', {
+        'pedidos': pedidos_lista
+    })
+
+
+@login_required(login_url='login')
+def comprobante_pedido(request, codigo):
     pedido = get_object_or_404(
         Pedido,
         codigo=codigo,

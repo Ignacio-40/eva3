@@ -4,7 +4,13 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
-from tienda.views import catalogo, detalle_juego, comprobante_pedido, registro
+from tienda.views import (
+    catalogo,
+    detalle_juego,
+    comprobante_pedido,
+    registro,
+    mis_pedidos
+)
 from tienda.forms import LoginForm
 
 urlpatterns = [
@@ -12,6 +18,7 @@ urlpatterns = [
     path('', catalogo, name='catalogo'),
     path('juego/<int:juego_id>/', detalle_juego, name='detalle_juego'),
     path('pedido/<uuid:codigo>/', comprobante_pedido, name='comprobante_pedido'),
+    path('mis-pedidos/', mis_pedidos, name='mis_pedidos'),
 
     path('login/', auth_views.LoginView.as_view(
         template_name='login.html',
