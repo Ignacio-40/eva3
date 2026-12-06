@@ -2,22 +2,20 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from .models import Juego, Categoria, Pedido
-from .forms import PedidoForm
+from .forms import PedidoForm, RegistroForm
 
 
 def registro(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = RegistroForm(request.POST)
 
         if form.is_valid():
             usuario = form.save()
             login(request, usuario)
             return redirect('catalogo')
     else:
-        form = UserCreationForm()
+        form = RegistroForm()
 
     form.fields['username'].label = 'Nombre de usuario'
     form.fields['password1'].label = 'Contraseña'
@@ -45,16 +43,22 @@ def catalogo(request):
         'busqueda': busqueda,
         'categoria_seleccionada': categoria_id,
     }
+
     return render(request, 'catalogo.html', contexto)
 
 
-@login_required(login_url='login')
 def detalle_juego(request, juego_id):
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
 
     if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect(f'/login/?next=/juego/{juego.id}/')
+
         if juego.stock <= 0:
-            messages.error(request, "Este juego está agotado y no admite pedidos.")
+            messages.error(
+                request,
+                'Este juego está agotado y no admite pedidos.'
+            )
             return redirect('detalle_juego', juego_id=juego.id)
 
         form = PedidoForm(request.POST, juego=juego)
@@ -63,12 +67,19 @@ def detalle_juego(request, juego_id):
             pedido = form.save(commit=False)
             pedido.juego = juego
             pedido.usuario = request.user
+            pedido.nombre_cliente = (
+                request.user.get_full_name() or request.user.username
+            )
+            pedido.correo = request.user.email
             pedido.save()
 
             juego.stock -= pedido.cantidad
             juego.save()
 
-            return redirect('comprobante_pedido', codigo=pedido.codigo)
+            return redirect(
+                'comprobante_pedido',
+                codigo=pedido.codigo
+            )
     else:
         form = PedidoForm(juego=juego)
 
@@ -78,8 +89,10 @@ def detalle_juego(request, juego_id):
     })
 
 
-@login_required(login_url='login')
 def comprobante_pedido(request, codigo):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
     pedido = get_object_or_404(
         Pedido,
         codigo=codigo,
