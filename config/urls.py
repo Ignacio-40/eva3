@@ -1,4 +1,4 @@
-
+from django.urls import path, include
 from django.contrib import admin
 from django.urls import path
 from django.conf import settings
@@ -27,6 +27,7 @@ urlpatterns = [
 
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('registro/', registro, name='registro'),
+    path('api/', include('tienda.api_urls')),
 ]
 
 if settings.DEBUG:
