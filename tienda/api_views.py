@@ -3,10 +3,10 @@ from django.shortcuts import get_object_or_404
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
-from .models import Categoria, Juego
-from .serializers import CategoriaSerializer, JuegoPublicoSerializer
+from .models import Categoria, Juego, Pedido
+from .serializers import CategoriaSerializer, JuegoPublicoSerializer, PedidoSerializer
 
 
 class CategoriaListAPIView(APIView):
@@ -62,4 +62,32 @@ class JuegoDetalleAPIView(APIView):
             context={'request': request}
         )
 
+        return Response(serializer.data)
+
+
+class PedidoListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['get', 'head', 'options']
+
+    def get(self, request):
+        pedidos = Pedido.objects.filter(
+            usuario=request.user
+        ).select_related('juego').order_by('-fecha_hora')
+
+        serializer = PedidoSerializer(pedidos, many=True)
+        return Response(serializer.data)
+
+
+class PedidoDetalleAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['get', 'head', 'options']
+
+    def get(self, request, pedido_id):
+        pedido = get_object_or_404(
+            Pedido.objects.select_related('juego'),
+            id=pedido_id,
+            usuario=request.user
+        )
+
+        serializer = PedidoSerializer(pedido)
         return Response(serializer.data)
